@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMarket S.A.C. - Panel Integrado</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen">
+    
+    <div class="max-w-6xl mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <div class="md:col-span-1 bg-white shadow-xl rounded-2xl p-6 border border-gray-100 h-fit">
+            <h2 class="text-xl font-bold text-gray-800 mb-1 flex items-center gap-2">
+                🌿 Catálogo General
+            </h2>
+            <p class="text-xs text-gray-500 mb-4">Línea ecológica y comercial tradicional. Haz clic para seleccionar.</p>
+            
+            <div class="mb-4">
+                <input type="text" id="catalogSearch" oninput="filtrarCatalogo()" placeholder="🔍 Buscar por nombre o ID..." class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-gray-700 placeholder-gray-450 bg-gray-50/50">
+            </div>
+            
+            <div id="catalogList" class="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                <p class="text-sm text-gray-400 italic">Cargando inventario...</p>
+            </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-6">
+            
+            <div class="bg-white shadow-xl rounded-2xl p-8 border border-gray-100">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-emerald-600 tracking-tight">EcoMarket S.A.C.</h1>
+                        <p class="text-gray-400 text-xs mt-0.5">Gestión Híbrida de Suministros y Logística</p>
+                    </div>
+                    <div class="flex bg-gray-100 p-1 rounded-xl font-semibold text-sm">
+                        <button onclick="switchTab('ventas')" id="btn-tab-ventas" class="px-4 py-2 rounded-lg bg-white text-emerald-700 shadow-sm cursor-pointer transition">🛒 Ventas</button>
+                        <button onclick="switchTab('almacen')" id="btn-tab-almacen" class="px-4 py-2 rounded-lg text-gray-500 cursor-pointer transition">📦 Almacén</button>
+                    </div>
+                </div>
+
+                <div id="tab-ventas" class="space-y-6">
+                    <div class="mb-2">
+                        <h3 class="text-lg font-bold text-gray-700">Generar Orden de Despacho</h3>
+                        <p class="text-xs text-gray-400">Procesa las solicitudes de salida de productos hacia clientes finales.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Código del Cliente</label>
+                            <input type="text" id="id_cliente" value="CLI-01" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-gray-700">
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 grid grid-cols-3 gap-4 items-end">
+                            <div class="col-span-1">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Producto</label>
+                                <input type="text" id="id_producto" placeholder="Seleccione..." class="w-full px-3 py-2 rounded-lg border border-gray-200 font-mono text-gray-700 bg-white" readonly>
+                            </div>
+                            <div class="col-span-1">
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Cantidad</label>
+                                <input type="number" id="cantidad" value="1" min="1" class="w-full px-3 py-2 rounded-lg border border-gray-200 text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div class="col-span-1">
+                                <button type="button" onclick="agregarAlCarrito()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg transition text-sm cursor-pointer">➕ Añadir</button>
+                            </div>
+                        </div>
+                        <form id="orderForm" class="space-y-4">
+                            <div class="border border-gray-200 rounded-xl p-4 bg-white">
+                                <h4 class="text-sm font-bold text-gray-700 mb-2">Ítems agregados a la orden</h4>
+                                <div id="cartList" class="divide-y divide-gray-100 min-h-[50px] flex flex-col justify-center font-mono">
+                                    <p id="emptyCartMsg" class="text-sm text-gray-400 italic text-center py-2">Ningún artículo en lista.</p>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-emerald-600/10 cursor-pointer">Procesar Envío</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="tab-almacen" class="space-y-6 hidden">
+                    <div class="mb-2">
+                        <h3 class="text-lg font-bold text-amber-700">Abastecimiento de Inventario</h3>
+                        <p class="text-xs text-gray-400">Ingreso de stock tradicional o de preferencia catálogo ecológico sostenible.</p>
+                    </div>
+                    <form id="productForm" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Código Único (ID Automático)</label>
+                                <input type="text" id="prod_id" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 font-mono text-gray-750 bg-gray-100" readonly required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre / Descripción</label>
+                                <input type="text" id="prod_nombre" placeholder="Ej: Jabón Neutro o Bebida Tradicional" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-700" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Precio Unitario (S/.)</label>
+                                <input type="number" id="prod_precio" step="0.01" min="0.1" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-700" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Cantidad Recibida</label>
+                                <input type="number" id="prod_stock" min="1" placeholder="Cant. que ingresa" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-700" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-amber-600/10 cursor-pointer">Registrar Ingreso Físico</button>
+                    </form>
+                </div>
+
+                <div id="resultCard" class="mt-6 hidden p-5 rounded-xl border">
+                    <h3 id="resultTitle" class="font-bold text-sm mb-1"></h3>
+                    <div id="resultDetails" class="space-y-1 text-xs font-mono text-gray-600">
+                        <p>📦 <span class="font-semibold">Pedido ID:</span> <span id="resId"></span></p>
+                        <p>💰 <span class="font-semibold">Monto Cobrado:</span> S/. <span id="resTotal"></span></p>
+                        <p>🚚 <span class="font-semibold">Estado Logístico:</span> <span id="resEstado" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="registerCard" class="bg-white shadow-xl rounded-2xl p-8 border border-amber-200 hidden bg-amber-50/20">
+                <h2 class="text-xl font-bold text-amber-700 mb-1">🕵️‍♂️ Cliente No Encontrado</h2>
+                <p class="text-sm text-gray-500 mb-4">Registra al cliente al instante en la base de datos local:</p>
+                <form id="registerForm" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Código</label>
+                            <input type="text" id="reg_id" class="w-full px-3 py-2 rounded-lg border border-gray-200 font-mono text-gray-700 bg-gray-100" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nombre Completo</label>
+                            <input type="text" id="reg_nombre" class="w-full px-3 py-2 rounded-lg border border-gray-200 text-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-500" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Dirección de Despacho</label>
+                        <input type="text" id="reg_direccion" class="w-full px-3 py-2 rounded-lg border border-gray-200 text-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg transition cursor-pointer">Guardar Cliente y Reintentar</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const catalogList = document.getElementById('catalogList');
+        const cartList = document.getElementById('cartList');
+        const emptyCartMsg = document.getElementById('emptyCartMsg');
+        const orderForm = document.getElementById('orderForm');
+        const productForm = document.getElementById('productForm');
+        const registerCard = document.getElementById('registerCard');
+        const registerForm = document.getElementById('registerForm');
+        const resultCard = document.getElementById('resultCard');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDetails = document.getElementById('resultDetails');
+
+        let carrito = [];
+        let productosCache = [];
+
+        // Cambiar pestañas dinámicamente y calcular siguiente ID correlativo
+        async function switchTab(tab) {
+            resultCard.classList.add('hidden');
+            if(tab === 'ventas') {
+                document.getElementById('tab-ventas').classList.remove('hidden');
+                document.getElementById('tab-almacen').classList.add('hidden');
+                document.getElementById('btn-tab-ventas').className = "px-4 py-2 rounded-lg bg-white text-emerald-700 shadow-sm cursor-pointer transition";
+                document.getElementById('btn-tab-almacen').className = "px-4 py-2 rounded-lg text-gray-500 cursor-pointer transition";
+            } else {
+                document.getElementById('tab-ventas').classList.add('hidden');
+                document.getElementById('tab-almacen').classList.remove('hidden');
+                document.getElementById('btn-tab-ventas').className = "px-4 py-2 rounded-lg text-gray-500 cursor-pointer transition";
+                document.getElementById('btn-tab-almacen').className = "px-4 py-2 rounded-lg bg-white text-amber-700 shadow-sm cursor-pointer transition";
+                
+                // Carga el ID automático al abrir almacén
+                try {
+                    const response = await fetch('/api/v1/productos/siguiente-id');
+                    const data = await response.json();
+                    document.getElementById('prod_id').value = data.siguiente_id;
+                } catch {
+                    console.error("No se pudo autogenerar el ID.");
+                }
+            }
+        }
+
+        async function cargarCatalogo() {
+            try {
+                const response = await fetch('/api/v1/productos/');
+                productosCache = await response.json();
+                renderizarCatalogo(productosCache);
+            } catch (error) {
+                catalogList.innerHTML = '<p class="text-sm text-red-500">Error de inventario.</p>';
+            }
+        }
+
+        function renderizarCatalogo(lista) {
+            if (lista.length === 0) {
+                catalogList.innerHTML = '<p class="text-xs text-gray-400 italic text-center py-4">No se encontraron productos.</p>';
+                return;
+            }
+            catalogList.innerHTML = '';
+            lista.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = "p-3 border border-gray-100 rounded-xl bg-gray-50 hover:bg-emerald-50/50 hover:border-emerald-200 transition duration-150 cursor-pointer flex justify-between items-center";
+                card.onclick = () => document.getElementById('id_producto').value = prod.id_producto;
+                card.innerHTML = `
+                    <div>
+                        <h4 class="font-bold text-sm text-gray-800">${prod.nombre}</h4>
+                        <span class="text-xs font-mono text-gray-400 bg-gray-200/60 px-1.5 py-0.5 rounded">${prod.id_producto}</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-extrabold text-emerald-700">S/. ${prod.precio.toFixed(2)}</p>
+                        <p class="text-[11px] text-gray-500">Stock: <span class="font-bold">${prod.stock}</span></p>
+                    </div>
+                `;
+                catalogList.appendChild(card);
+            });
+        }
+
+        function filtrarCatalogo() {
+            const query = document.getElementById('catalogSearch').value.toLowerCase().trim();
+            const filtrados = productosCache.filter(p => 
+                p.nombre.toLowerCase().includes(query) || 
+                p.id_producto.toLowerCase().includes(query)
+            );
+            renderizarCatalogo(filtrados);
+        }
+
+        function agregarAlCarrito() {
+            const id_producto = document.getElementById('id_producto').value;
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+            if (!id_producto) return alert("Selecciona un artículo del catálogo.");
+            
+            const idx = carrito.findIndex(i => i.id_producto === id_producto);
+            if (idx !== -1) carrito[idx].cantidad += cantidad;
+            else carrito.push({ id_producto, cantidad });
+
+            document.getElementById('id_producto').value = '';
+            document.getElementById('cantidad').value = '1';
+            renderizarCarrito();
+        }
+
+        function renderizarCarrito() {
+            if (carrito.length === 0) {
+                cartList.innerHTML = ''; cartList.appendChild(emptyCartMsg); return;
+            }
+            cartList.innerHTML = '';
+            carrito.forEach(i => {
+                const f = document.createElement('div');
+                f.className = "flex justify-between items-center py-2 text-xs border-b border-gray-50";
+                f.innerHTML = `<span>${i.id_producto} (x${i.cantidad})</span><button type="button" onclick="carrito=carrito.filter(c=>c.id_producto!='${i.id_producto}');renderizarCarrito();" class="text-red-500 hover:underline">Quitar</button>`;
+                cartList.appendChild(f);
+            });
+        }
+
+        // Registrar / Abastecer con ID automático
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                id_producto: document.getElementById('prod_id').value,
+                nombre: document.getElementById('prod_nombre').value,
+                precio: parseFloat(document.getElementById('prod_precio').value),
+                stock: parseInt(document.getElementById('prod_stock').value)
+            };
+            try {
+                const res = await fetch('/api/v1/productos/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                resultCard.classList.remove('hidden', 'bg-red-50', 'border-red-200');
+                resultCard.classList.add('bg-amber-50', 'border-amber-200');
+                resultTitle.className = "font-bold text-sm text-amber-800 mb-1";
+                resultTitle.innerText = "✓ " + data.mensaje;
+                resultDetails.classList.add('hidden');
+                
+                productForm.reset();
+                document.getElementById('catalogSearch').value = '';
+                cargarCatalogo();
+
+                // Recalcular ID correlativo inmediato
+                const resId = await fetch('/api/v1/productos/siguiente-id');
+                const dataId = await resId.json();
+                document.getElementById('prod_id').value = dataId.siguiente_id;
+            } catch (err) {
+                alert("Error de comunicación con el almacén.");
+            }
+        });
+
+        orderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            registerCard.classList.add('hidden');
+            if (carrito.length === 0) return alert("Agrega ítems a la orden.");
+            
+            const id_cliente = document.getElementById('id_cliente').value;
+            try {
+                const res = await fetch('/api/v1/pedidos/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_cliente, items: carrito })
+                });
+                const data = await res.json();
+                resultCard.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'bg-amber-50', 'border-amber-200');
+
+                if (res.ok) {
+                    resultCard.classList.add('bg-emerald-50', 'border-emerald-200');
+                    resultTitle.className = "font-bold text-sm text-emerald-800 mb-1";
+                    resultTitle.innerText = "✓ " + data.mensaje;
+                    resultDetails.classList.remove('hidden');
+                    document.getElementById('resId').innerText = data.id_pedido;
+                    document.getElementById('resTotal').innerText = data.monto_total.toFixed(2);
+                    document.getElementById('resEstado').innerText = data.estado_logistico;
+                    carrito = []; renderizarCarrito(); 
+                    document.getElementById('catalogSearch').value = '';
+                    cargarCatalogo();
+                } else {
+                    if (res.status === 404 && data.detail.includes("cliente")) {
+                        registerCard.classList.remove('hidden');
+                        document.getElementById('reg_id').value = id_cliente;
+                    }
+                    throw new Error(data.detail);
+                }
+            } catch (err) {
+                resultCard.classList.add('bg-red-50', 'border-red-200');
+                resultTitle.className = "font-bold text-sm text-red-800 mb-1";
+                resultTitle.innerText = `✕ Error: ${err.message}`;
+                resultDetails.classList.add('hidden');
+            }
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await fetch('/api/v1/clientes/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id_cliente: document.getElementById('reg_id').value,
+                        nombre: document.getElementById('reg_nombre').value,
+                        direccion: document.getElementById('reg_direccion').value
+                    })
+                });
+                if (res.ok) { registerCard.classList.add('hidden'); registerForm.reset(); orderForm.querySelector('button[type="submit"]').click(); }
+                else { alert((await res.json()).detail); }
+            } catch { alert("Error de red."); }
+        });
+
+        cargarCatalogo();
+    </script>
+</body>
+</html>
